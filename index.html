@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Onboarding Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #faf8f5;
+            --bg-elevated: #ffffff;
+            --bg-overlay: #f4f1ec;
+            --primary: #2d5a4d;
+            --primary-light: #4a8370;
+            --secondary: #d4a574;
+            --accent: #e85d45;
+            --accent-blue: #5b92c4;
+            --accent-purple: #8b5fb8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --text-tertiary: #999999;
+            --border: #e5e1d8;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            padding: 40px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 0 30px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .company-name {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .sidebar-nav {
+            padding: 30px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 30px;
+        }
+
+        .nav-section-title {
+            padding: 0 30px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            opacity: 0.5;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            padding: 12px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--secondary);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 40px 50px;
+            max-width: 1600px;
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: var(--primary);
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Customer Overview */
+        .customer-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .customer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-overlay);
+        }
+
+        .customer-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .customer-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .customer-details h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .customer-meta {
+            display: flex;
+            gap: 15px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-badge.in-progress {
+            background: rgba(212, 165, 116, 0.15);
+            color: var(--secondary);
+        }
+
+        .status-badge.completed {
+            background: rgba(45, 90, 77, 0.15);
+            color: var(--primary);
+        }
+
+        .status-badge.blocked {
+            background: rgba(232, 93, 69, 0.15);
+            color: var(--accent);
+        }
+
+        .status-badge.pending {
+            background: rgba(153, 153, 153, 0.15);
+            color: var(--text-secondary);
+        }
+
+        /* Overall Progress */
+        .overall-progress {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .overall-progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .overall-progress-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .overall-percentage {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+        }
+
+        .progress-bar-track {
+            height: 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: white;
+            border-radius: 20px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .progress-stat {
+            text-align: center;
+        }
+
+        .progress-stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .progress-stat-label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* Product Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .product-card.accent-blue::before {
+            background: linear-gradient(90deg, var(--accent-blue), var(--primary));
+        }
+
+        .product-card.accent-purple::before {
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue));
+        }
+
+        .product-card.accent-orange::before {
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+        }
+
+        .product-card-header {
+            padding: 25px 30px 20px;
+            background: var(--bg-overlay);
+        }
+
+        .product-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .product-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .product-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .product-card-body {
+            padding: 25px 30px;
+        }
+
+        .milestone-list {
+            list-style: none;
+        }
+
+        .milestone-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .milestone-item:last-child {
+            border-bottom: none;
+        }
+
+        .milestone-item:hover {
+            padding-left: 10px;
+        }
+
+        .milestone-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2px;
+        }
+
+        .milestone-checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .milestone-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+        }
+
+        .milestone-checkbox.locked {
+            background: var(--bg-overlay);
+            border-color: var(--border);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .milestone-checkbox.locked::after {
+            content: '🔒';
+            font-size: 0.7rem;
+        }
+
+        .milestone-content {
+            flex: 1;
+        }
+
+        .milestone-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .milestone-title.locked {
+            opacity: 0.5;
+        }
+
+        .milestone-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .milestone-dependency {
+            background: rgba(232, 93, 69, 0.1);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .milestone-assignee {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Dependency Graph */
+        .dependency-section {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+
+        .dependency-graph {
+            display: flex;
+            gap: 40px;
+            overflow-x: auto;
+            padding: 20px;
+            background: var(--bg-overlay);
+            border-radius: 12px;
+        }
+
+        .dependency-column {
+            min-width: 250px;
+        }
+
+        .dependency-column-title {
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+        }
+
+        .dependency-node {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        .dependency-node.completed {
+            opacity: 0.6;
+            border-left-color: var(--primary);
+        }
+
+        .dependency-node.in-progress {
+            border-left-color: var(--secondary);
+        }
+
+        .dependency-node.blocked {
+            border-left-color: var(--accent);
+        }
+
+        .dependency-node-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .dependency-node-meta {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 30px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            background: var(--bg-elevated);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .timeline-item.completed::before {
+            background: var(--primary);
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .timeline-content {
+            background: var(--bg-elevated);
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .timeline-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Stakeholder View */
+        .stakeholder-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding: 8px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            width: fit-content;
+        }
+
+        .stakeholder-option {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .stakeholder-option:hover {
+            color: var(--text-primary);
+        }
+
+        .stakeholder-option.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Analytics */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .analytics-card {
+            background: var(--bg-elevated);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .analytics-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .analytics-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .analytics-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .analytics-change.positive {
+            color: var(--primary);
+        }
+
+        .analytics-change.negative {
+            color: var(--accent);
+        }
+
+        /* Conditional Path Indicator */
+        .path-indicator {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .path-icon {
+            font-size: 2rem;
+        }
+
+        .path-content h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .path-content p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--accent);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 2rem;
+            }
+
+            .progress-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .stagger-1 { animation-delay: 0.1s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-2 { animation-delay: 0.2s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-3 { animation-delay: 0.3s; opacity: 0; animation-fill-mode: forwards; }
+        .stagger-4 { animation-delay: 0.4s; opacity: 0; animation-fill-mode: forwards; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">NEXUS</div>
+                <div class="company-name">Enterprise Suite</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <div class="nav-item active">
+                        <span class="nav-icon">📊</span>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item">
+                        <span class="nav-icon">👥</span>
+                        <span>Customers</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Products</div>
+                    <div class="nav-item">
+                        <span class="nav-icon">🎯</span>
+                        <span>Core Platform</span>
+                    </div>
+                    <div class="nav-item">
+                        <span class="nav-icon">📈</span>
+                        <span>Analytics Suite</span>
+                    </div>
+                    <div class="nav-item">
+                        <span class="nav-icon">🔐</span>
+                        <span>Security Module</span>
+                    </div>
+                    <div class="nav-item">
+                        <span class="nav-icon">🤖</span>
+                        <span>AI Extensions</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <div class="nav-item">
+                        <span class="nav-icon">🔄</span>
+                        <span>Dependencies</span>
+                    </div>
+                    <div class="nav-item">
+                        <span class="nav-icon">⚙️</span>
+                        <span>Automations</span>
+                    </div>
+                    <div class="nav-item">
+                        <span class="nav-icon">📋</span>
+                        <span>Templates</span>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="page-header fade-in">
+                <div>
+                    <h1 class="page-title">Enterprise Onboarding</h1>
+                    <p class="page-subtitle">Acme Corporation • Multi-Product Implementation</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary">Export Report</button>
+                    <button class="btn btn-primary" onclick="openModal('addMilestone')">+ Add Milestone</button>
+                </div>
+            </div>
+
+            <!-- Stakeholder View Selector -->
+            <div class="stakeholder-selector fade-in stagger-1">
+                <div class="stakeholder-option active" data-view="admin">Admin View</div>
+                <div class="stakeholder-option" data-view="platform">Platform Lead</div>
+                <div class="stakeholder-option" data-view="analytics">Analytics Lead</div>
+                <div class="stakeholder-option" data-view="security">Security Lead</div>
+            </div>
+
+            <!-- Customer Card -->
+            <div class="customer-card fade-in stagger-1">
+                <div class="customer-header">
+                    <div class="customer-info">
+                        <div class="customer-avatar">AC</div>
+                        <div class="customer-details">
+                            <h2>Acme Corporation</h2>
+                            <div class="customer-meta">
+                                <span>📧 sarah.johnson@acme.com</span>
+                                <span>•</span>
+                                <span>👤 Account Executive: Michael Chen</span>
+                                <span>•</span>
+                                <span>📅 Started: Jan 15, 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="status-badge in-progress">In Progress</span>
+                </div>
+
+                <!-- Overall Progress -->
+                <div class="overall-progress">
+                    <div class="overall-progress-header">
+                        <div class="overall-progress-title">Overall Onboarding Progress</div>
+                        <div class="overall-percentage">64%</div>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style="width: 64%"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <div class="progress-stat">
+                            <div class="progress-stat-value">4</div>
+                            <div class="progress-stat-label">Products</div>
+                        </div>
+                        <div class="progress-stat">
+                            <div class="progress-stat-value">23/36</div>
+                            <div class="progress-stat-label">Milestones</div>
+                        </div>
+                        <div class="progress-stat">
+                            <div class="progress-stat-value">12</div>
+                            <div class="progress-stat-label">Days Active</div>
+                        </div>
+                        <div class="progress-stat">
+                            <div class="progress-stat-value">Feb 28</div>
+                            <div class="progress-stat-label">Target Date</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conditional Path Indicator -->
+            <div class="path-indicator fade-in stagger-2">
+                <div class="path-icon">🔀</div>
+                <div class="path-content">
+                    <h3>Enterprise Path: Advanced Security + AI Features</h3>
+                    <p>Customer selected enhanced security compliance track with AI-powered analytics integration</p>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid">
+                <!-- Core Platform -->
+                <div class="product-card fade-in stagger-2">
+                    <div class="product-card-header">
+                        <div class="product-name">
+                            <div class="product-icon">🎯</div>
+                            Core Platform
+                        </div>
+                        <p class="product-description">Foundation system setup and configuration</p>
+                        <div class="product-progress">
+                            <span><strong>9/10</strong> milestones</span>
+                            <span style="color: var(--primary); font-weight: 600;">90%</span>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <ul class="milestone-list">
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Account Provisioning</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 15</span>
+                                        <span class="milestone-assignee">👤 Setup Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">SSO Integration</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 17</span>
+                                        <span class="milestone-assignee">👤 IT Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">User Roles Configuration</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 19</span>
+                                        <span class="milestone-assignee">👤 Admin Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Data Migration (Phase 1)</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 22</span>
+                                        <span class="milestone-assignee">👤 Data Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Custom Workflow Setup</div>
+                                    <div class="milestone-meta">
+                                        <span>⏳ In Progress</span>
+                                        <span class="milestone-assignee">👤 Solutions Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Analytics Suite -->
+                <div class="product-card accent-blue fade-in stagger-3">
+                    <div class="product-card-header">
+                        <div class="product-name">
+                            <div class="product-icon">📈</div>
+                            Analytics Suite
+                        </div>
+                        <p class="product-description">Business intelligence and reporting tools</p>
+                        <div class="product-progress">
+                            <span><strong>5/9</strong> milestones</span>
+                            <span style="color: var(--accent-blue); font-weight: 600;">56%</span>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <ul class="milestone-list">
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Dashboard Deployment</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 20</span>
+                                        <span class="milestone-dependency">Requires: Core Platform Setup</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Data Source Connections</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 23</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Custom Report Builder</div>
+                                    <div class="milestone-meta">
+                                        <span>⏳ In Progress</span>
+                                        <span class="milestone-assignee">👤 Analytics Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox locked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title locked">AI-Powered Insights</div>
+                                    <div class="milestone-meta">
+                                        <span class="milestone-dependency">🔒 Blocked: Requires AI Extensions</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Security Module -->
+                <div class="product-card accent-purple fade-in stagger-4">
+                    <div class="product-card-header">
+                        <div class="product-name">
+                            <div class="product-icon">🔐</div>
+                            Security Module
+                        </div>
+                        <p class="product-description">Enterprise security and compliance features</p>
+                        <div class="product-progress">
+                            <span><strong>6/10</strong> milestones</span>
+                            <span style="color: var(--accent-purple); font-weight: 600;">60%</span>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <ul class="milestone-list">
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Security Audit</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 16</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Compliance Documentation</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 18</span>
+                                        <span class="milestone-assignee">👤 Compliance Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Encryption Setup</div>
+                                    <div class="milestone-meta">
+                                        <span>⏳ In Progress</span>
+                                        <span class="milestone-assignee">👤 Security Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Access Control Policies</div>
+                                    <div class="milestone-meta">
+                                        <span>📅 Scheduled: Jan 28</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- AI Extensions -->
+                <div class="product-card accent-orange fade-in stagger-4">
+                    <div class="product-card-header">
+                        <div class="product-name">
+                            <div class="product-icon">🤖</div>
+                            AI Extensions
+                        </div>
+                        <p class="product-description">Machine learning and automation capabilities</p>
+                        <div class="product-progress">
+                            <span><strong>3/7</strong> milestones</span>
+                            <span style="color: var(--accent); font-weight: 600;">43%</span>
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <ul class="milestone-list">
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">API Key Provisioning</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 21</span>
+                                        <span class="milestone-dependency">Requires: Core Platform</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox checked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Model Selection Workshop</div>
+                                    <div class="milestone-meta">
+                                        <span>✓ Completed Jan 24</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">Training Data Integration</div>
+                                    <div class="milestone-meta">
+                                        <span>⏳ In Progress</span>
+                                        <span class="milestone-assignee">👤 ML Team</span>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="milestone-item">
+                                <div class="milestone-checkbox locked"></div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title locked">Production Deployment</div>
+                                    <div class="milestone-meta">
+                                        <span class="milestone-dependency">🔒 Blocked: Security Certification Required</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dependency Visualization -->
+            <div class="dependency-section fade-in stagger-4">
+                <h2 class="section-title">Cross-Product Dependencies</h2>
+                <div class="dependency-graph">
+                    <div class="dependency-column">
+                        <div class="dependency-column-title">Foundation</div>
+                        <div class="dependency-node completed">
+                            <div class="dependency-node-title">Core Platform Setup</div>
+                            <div class="dependency-node-meta">✓ Completed • Unlocks 3 products</div>
+                        </div>
+                        <div class="dependency-node completed">
+                            <div class="dependency-node-title">Data Migration</div>
+                            <div class="dependency-node-meta">✓ Completed • Required for Analytics</div>
+                        </div>
+                    </div>
+
+                    <div class="dependency-column">
+                        <div class="dependency-column-title">Implementation</div>
+                        <div class="dependency-node in-progress">
+                            <div class="dependency-node-title">Analytics Dashboards</div>
+                            <div class="dependency-node-meta">⏳ In Progress • Depends on Core</div>
+                        </div>
+                        <div class="dependency-node in-progress">
+                            <div class="dependency-node-title">Security Policies</div>
+                            <div class="dependency-node-meta">⏳ In Progress • Blocks AI Deploy</div>
+                        </div>
+                        <div class="dependency-node in-progress">
+                            <div class="dependency-node-title">AI Model Training</div>
+                            <div class="dependency-node-meta">⏳ In Progress • Needs Analytics</div>
+                        </div>
+                    </div>
+
+                    <div class="dependency-column">
+                        <div class="dependency-column-title">Integration</div>
+                        <div class="dependency-node blocked">
+                            <div class="dependency-node-title">AI Analytics Fusion</div>
+                            <div class="dependency-node-meta">🔒 Blocked • Needs both products live</div>
+                        </div>
+                        <div class="dependency-node blocked">
+                            <div class="dependency-node-title">Security Certification</div>
+                            <div class="dependency-node-meta">🔒 Blocked • Needs encryption complete</div>
+                        </div>
+                    </div>
+
+                    <div class="dependency-column">
+                        <div class="dependency-column-title">Go-Live</div>
+                        <div class="dependency-node blocked">
+                            <div class="dependency-node-title">Production Cutover</div>
+                            <div class="dependency-node-meta">🔒 Blocked • All products must complete</div>
+                        </div>
+                        <div class="dependency-node blocked">
+                            <div class="dependency-node-title">User Training</div>
+                            <div class="dependency-node-meta">🔒 Scheduled for Feb 20</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="dependency-section fade-in stagger-4">
+                <h2 class="section-title">Performance Analytics</h2>
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <div class="analytics-value">4.2</div>
+                        <div class="analytics-label">Days Avg. Time per Milestone</div>
+                        <div class="analytics-change positive">↓ 15% vs target</div>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-value">87%</div>
+                        <div class="analytics-label">On-Time Completion Rate</div>
+                        <div class="analytics-change positive">↑ 12% vs last quarter</div>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-value">3</div>
+                        <div class="analytics-label">Active Blockers</div>
+                        <div class="analytics-change negative">↑ 1 from yesterday</div>
+                    </div>
+                    <div class="analytics-card">
+                        <div class="analytics-value">92%</div>
+                        <div class="analytics-label">Stakeholder Engagement</div>
+                        <div class="analytics-change positive">↑ 8% this week</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="dependency-section fade-in stagger-4">
+                <h2 class="section-title">Recent Activity</h2>
+                <div class="timeline">
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">2 hours ago</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Analytics: Data Source Integration Complete</div>
+                            <div class="timeline-description">Successfully connected all 5 data sources to analytics platform</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">Yesterday at 3:42 PM</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">AI: Model Selection Workshop</div>
+                            <div class="timeline-description">Stakeholders approved recommendation model and forecasting module</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item completed">
+                        <div class="timeline-date">2 days ago</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Core: Data Migration Phase 1</div>
+                            <div class="timeline-description">Migrated 2.3M records from legacy system without errors</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">Scheduled: Tomorrow</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Security: Encryption Implementation Review</div>
+                            <div class="timeline-description">Technical review with security team and external auditors</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Milestone Modal -->
+    <div class="modal" id="addMilestone">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Milestone</h2>
+                <button class="modal-close" onclick="closeModal('addMilestone')">×</button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Product</label>
+                        <select style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Manrope', sans-serif;">
+                            <option>Core Platform</option>
+                            <option>Analytics Suite</option>
+                            <option>Security Module</option>
+                            <option>AI Extensions</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Milestone Name</label>
+                        <input type="text" placeholder="e.g., API Integration" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Manrope', sans-serif;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Dependencies</label>
+                        <select multiple style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Manrope', sans-serif; min-height: 100px;">
+                            <option>Core Platform: Account Provisioning</option>
+                            <option>Core Platform: SSO Integration</option>
+                            <option>Analytics: Dashboard Deployment</option>
+                            <option>Security: Compliance Documentation</option>
+                        </select>
+                        <small style="color: var(--text-secondary); display: block; margin-top: 5px;">Hold Ctrl/Cmd to select multiple</small>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Assigned To</label>
+                        <input type="text" placeholder="Team or person" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Manrope', sans-serif;">
+                    </div>
+                    <div style="margin-bottom: 30px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Target Date</label>
+                        <input type="date" style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Manrope', sans-serif;">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Milestone</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Stakeholder view switching
+        document.querySelectorAll('.stakeholder-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.stakeholder-option').forEach(o => o.classList.remove('active'));
+                this.classList.add('active');
+                
+                const view = this.dataset.view;
+                // Here you would filter products/milestones based on stakeholder role
+                console.log('Switched to ' + view + ' view');
+            });
+        });
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Milestone checkbox toggling
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('milestone-checkbox') && !e.target.classList.contains('locked')) {
+                e.target.classList.toggle('checked');
+                updateProgress();
+            }
+        });
+
+        // Update overall progress based on checked milestones
+        function updateProgress() {
+            const allCheckboxes = document.querySelectorAll('.milestone-checkbox:not(.locked)');
+            const checkedCheckboxes = document.querySelectorAll('.milestone-checkbox.checked');
+            const percentage = Math.round((checkedCheckboxes.length / allCheckboxes.length) * 100);
+            
+            document.querySelector('.overall-percentage').textContent = percentage + '%';
+            document.querySelector('.progress-bar-fill').style.width = percentage + '%';
+            document.querySelector('.progress-stat-value').textContent = checkedCheckboxes.length + '/' + allCheckboxes.length;
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Smooth animations on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
